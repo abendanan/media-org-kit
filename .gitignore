@@ -1,0 +1,38 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Generated toolkit output -- in case --output-dir/--organized-dir is ever
+# pointed inside this repo, keep its artifacts (including face data and
+# personal-photo-derived reports/caches/indexes) out of version control.
+# Tests never write here; they use pytest's tmp_path, outside the repo.
+pipeline_audit.csv
+pipeline_audit_*.csv
+_audit_history/
+dedup_index.json
+dedup_index.journal.jsonl
+people_index_todo.csv
+people_index.csv
+cluster_samples.csv
+cluster_centroids.json
+people_names.json
+face_cache.pkl
+by_person/
+by_person_manifest.json
+_face_review/
+_face_review_manifest.json
+_quarantine/
+_duplicates_whatsapp/
+_blur_review/
+_review_sheets/
+*.corrupt-*
+
+# Personal/local config -- organizer_config.example.toml is the only config
+# file meant to be tracked.
+my_config.toml
+local_*.toml
+*.local.toml

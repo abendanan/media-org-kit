@@ -1,0 +1,47 @@
+# Example toolkit config -- copy to e.g. my_config.toml, edit what you want
+# to change, and pass it to either script with --config my_config.toml.
+# Anything you omit keeps the default shown below. Nothing here is required:
+# both scripts run fine with zero config file at all.
+#
+# Paths (--source-dir, --output-dir, --organized-dir) are NOT configured
+# here -- they describe a specific run, so they stay as CLI flags.
+
+[dedup]
+phash_max_distance = 8     # Max pHash Hamming distance to call two photos near-duplicates
+dhash_max_distance = 6     # Must ALSO agree with phash_max_distance (avoids false positives
+                            # on same-template screenshots, e.g. two different receipts)
+
+[blur]
+threshold = 20.0           # Below this Laplacian variance, a photo is flagged "blurry"
+                            # (20.0 is tuned for family-album use; raise it for stricter,
+                            # more professional-grade sharpness filtering)
+min_sharp_gain_ratio = 1.15  # Save a sharpened copy only if it's at least this much sharper
+
+[naming]
+folder_format = "%Y-%m"            # strftime pattern for the per-month output folder
+filename_format = "%Y%m%d_%H%M%S"  # strftime pattern for the renamed destination filename
+                                     # (both patterns must render to a single path component --
+                                     # a pattern like "%D", which expands to a slash-separated
+                                     # date, is rejected at load time)
+preserve_original_filename = false # true: keep each photo/video's original filename instead
+                                     # of renaming it from the resolved date (filename_format is
+                                     # then unused). Files still get sorted into folder_format
+                                     # and still get a numeric suffix on a name collision.
+
+[whatsapp]
+# "duplicate_only": a WhatsApp-origin photo is treated like any other family
+#   photo and sorted onto the normal timeline -- being from WhatsApp isn't by
+#   itself a reason to quarantine it (an exact byte-for-byte duplicate is
+#   still skipped as usual either way, and a near-duplicate is flagged for
+#   review on the timeline, never auto-quarantined -- see near-duplicate
+#   detection in the README).
+# "always": quarantine every WhatsApp-origin photo, unique or not.
+quarantine_policy = "duplicate_only"
+
+[faces]
+dbscan_eps = 0.50                  # Lower = stricter face-cluster grouping, more clusters
+dbscan_min_samples = 2             # Minimum faces required to form a cluster
+cluster_match_max_distance = 0.6   # Max centroid distance to reuse a cluster ID across runs
+link_style = "hardlink"            # "hardlink" (visible as a normal file in Explorer/Photos)
+                                     # or "symlink" (falls back to this automatically if a
+                                     # hard link isn't possible, e.g. across devices)

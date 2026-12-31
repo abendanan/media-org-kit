@@ -1,0 +1,15 @@
+# Dependencies needed to run this project's test suite (pytest). Used by CI
+# and for local test runs; not needed just to run the scripts themselves.
+#
+# Deliberately omits face_recognition/dlib: no test calls the real face
+# detector (extract_faces_for_photo is always monkeypatched out), so test
+# runs skip dlib's multi-minute compile entirely. Uses opencv-python-headless
+# instead of opencv-python since tests never need GUI bindings, and the two
+# packages must not both be installed at once (they conflict).
+pillow
+pillow-heif
+opencv-python-headless<5
+imagehash
+numpy
+scikit-learn
+pytest

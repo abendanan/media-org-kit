@@ -1,0 +1,10 @@
+# Mandatory dependencies for organize_media.py's full pipeline (photo/video
+# organizing, deduplication, blur detection). Install with:
+#   pip install -r requirements-core.txt
+#
+# build_people_index.py's face clustering needs requirements-faces.txt too.
+pillow
+pillow-heif
+opencv-python<5
+imagehash
+numpy

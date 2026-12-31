@@ -1,0 +1,8 @@
+# Optional dependencies for build_people_index.py's face clustering.
+# requirements-core.txt is also required; install both:
+#   pip install -r requirements-core.txt -r requirements-faces.txt
+#
+# face_recognition pulls in dlib, which compiles from source on most
+# platforms and can take several minutes on first install.
+face_recognition
+scikit-learn

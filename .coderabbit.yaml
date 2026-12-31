@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Review policy for a local-first photo/video organizer.
+# Install the GitHub App separately; this file configures its reviews.
+language: en-US
+tone_instructions: "Be direct and constructive. Prioritize reproducible defects and data loss over style. Explain the triggering scenario, impact, and smallest practical fix; group related findings and distinguish blockers from optional suggestions."
+early_access: false
+
+# Keep test execution in the project's own GitHub Actions CI.
+verify:
+  auto_verify:
+    enabled: false
+
+reviews:
+  profile: assertive
+  auto_approvals:
+    enabled: false
+  auto_review:
+    enabled: true
+    drafts: false
+    # Review again on demand after a batch of fixes, rather than on every push.
+    auto_incremental_review: false
+  high_level_summary: true
+  high_level_summary_instructions: >
+    Summarize behavioral changes, affected safety invariants, evidence from
+    tests, and remaining risks or platform limitations. Distinguish verified
+    results from assumptions. Identify any changes to defaults or migration
+    requirements.
+  poem: false
+
+  # Keep every tracked file eligible for review, including tests, docs and CI.
+  path_instructions:
+    - path: "**"
+      instructions: |
+        This is a small CLI for organizing irreplaceable personal photos and videos.
+        Prioritize data integrity, privacy, conservative failure handling and repeatable
+        runs. Keep the tool local-first, lightweight and understandable; favor minimal
+        fixes that preserve established behavior. Treat an unintended overwrite,
+        deletion, archive escape, silently lost media or misleading success as serious.
+        Review changes and their relevant callers, configuration, tests and docs.
+        Report concrete regressions with plausible input or failure sequences, evidence
+        and a focused regression-test suggestion. Consolidate findings sharing a root
+        cause. Identify speculative improvements as optional, not release blockers.
+        Flag personal media, face crops/embeddings, generated indexes, audit reports,
+        private paths, secrets and credentials accidentally tracked in Git. Use synthetic
+        data only in examples and tests.
+
+    - path: "**/*.py"
+      instructions: |
+        Check CLI defaults and validation, error propagation, filesystem effects,
+        path containment, portability, idempotency and resource cleanup. Consider
+        symlinks, hard links, Windows junctions/reparse points, case-insensitive
+        collisions, Unicode filenames and unusual or missing metadata. Preserve
+        explicit opt-in for destructive operations and documented dry-run effects.
+        Prefer actionable error messages and accurate nonzero status for failures.
+        Keep comments focused on intent, invariants and non-obvious behavior.
+        Distinguish unsupported concurrent writers/filesystem semantics from actual
+        regressions; do not imply that untested platforms are supported.
+
+    - path: "organize_media.py"
+      instructions: |
+        Review the complete scan-plan-move-index-audit lifecycle. Check that a dry run
+        cannot move originals or persist indexes, journals or links; allow only
+        documented audit/log writes. Check that apply never clobbers unrelated
+        files or follows paths outside the intended roots.
+        Check collision handling, source/output overlap, symlink and link handling,
+        crash journal replay, atomic index updates and recovery after interruption
+        between each filesystem and index operation. Check stale/corrupt index entries,
+        content/hash validity, retries and reruns. Distinguish exact duplicate hashes
+        from approximate image similarity; verify canonical selection, quality and
+        screenshot preferences, direct near-duplicate matches and quarantine semantics.
+        Quarantined copies must not suppress valid normal imports; cross-run better
+        copies must remain available for review. Preserve EXIF/date priority, HEIF
+        handling, undecodable media reporting and original-name/collision behavior.
+        Exclude all generated artifacts from scans. Verify review sheets refer to
+        valid post-move paths. Check audit accuracy, per-run preservation and behavior
+        on failed writes. Treat corrupt or unreadable inputs as per-file failures
+        without turning an unsuccessful operation into a success.
+
+    - path: "build_people_index.py"
+      instructions: |
+        Check face cache fingerprints, failed extraction retries, invalid cache entries
+        and corruption recovery. Treat pickle or any deserialization of untrusted data
+        as a trust boundary; do not claim a safe format migration unless implemented.
+        Check cluster/name stability, ambiguity after splits or merges, and singleton/
+        unclustered handling. Never conflate all noise faces into one identity.
+        Check by_person link ownership: preserve unowned files, reconcile only managed
+        stale links, validate paths and handle symlinks/hard links and link failures.
+        Do not modify originals. Review generated face sheets for correct bounding boxes
+        and orientation, distinct representative photos, missing/corrupt image handling,
+        safe output naming and reconciliation of obsolete generated sheets.
+        The review artifacts and face data must stay local and be excluded from scans
+        and the public repository. Check that optional face dependencies remain optional
+        for the core organizer and that failures are explicit.
+
+    - path: "config.py"
+      instructions: |
+        Verify all user-controlled values are validated before filesystem changes.
+        Check type, range and boundary handling, including zero, negatives, NaN and
+        infinity where applicable. Review rendered strftime formats for separators,
+        empty/dot/dot-dot components, absolute/drive/UNC paths, reserved filenames,
+        collisions and platform-specific behavior. Maintain the single-component
+        folder-format restriction unless an intentional, safely tested design changes it.
+        Keep explicit defaults and ensure example config, CLI precedence and docs
+        match implemented behavior.
+
+    - path: "organizer_config.example.toml"
+      instructions: |
+        Ensure defaults, option types and comments agree with the implementation and
+        README. Explain supported naming examples and safe path restrictions. Avoid
+        private paths, personal identifiers and settings that encourage unsafe defaults.
+
+    - path: "tests/**"
+      instructions: |
+        Preserve existing meaningful tests when reorganizing modules. Watch for duplicate
+        test function names, changed assertions, fixture shadowing, collection errors,
+        unconditional skips and over-mocking. Regression tests should fail for the
+        relevant bug and pass after its fix. Use temporary synthetic directories and
+        fixtures, never a real photo archive; assert actual filesystem/index outcomes
+        in addition to return values. Cover errors, interruptions, reruns, partial
+        writes, stale state, collisions, corrupt input and safety boundaries where
+        relevant. Keep optional-dependency skips explicit and verify full and minimal
+        environments. Use functionality-based module names, descriptive test names
+        and concise explanatory docstrings/comments.
+
+    - path: "**/*.sh"
+      instructions: |
+        Check quoting, whitespace/Unicode in paths, exit status handling, pipelines,
+        dependency availability and dry-run/apply behavior. Installation should avoid
+        unnecessary packages and clearly separate optional face dependencies.
+        State the actual OS support rather than imply all platforms can execute Bash
+        installers.
+
+    - path: "**/*.md"
+      instructions: |
+        Verify docs against the actual CLI, config, dependencies, data flows and tests.
+        Clearly describe installation, Python version, tested OSes, optional features,
+        naming examples, exact dry-run/apply writes, dedup/quarantine behavior, safety
+        guarantees and known limitations. Use synthetic quick-start examples.
+        Avoid unsupported claims about data recovery, the accuracy of face clustering,
+        concurrency or platform support. Keep public release notes concise and code
+        comments and documentation meaningful to new contributors.
+
+    - path: ".github/**"
+      instructions: |
+        Review workflow triggers, permissions, secret handling and third-party actions.
+        Keep CI deterministic and scoped to temporary synthetic data; never run apply
+        against real user files. Check core/minimal and full dependency test coverage,
+        including meaningful handling of optional face dependencies. Surface collection
+        failures, skips and nonzero exits accurately. Keep approval and merge decisions
+        with the maintainer rather than an automated reviewer.
+
+    - path: "requirements*.txt"
+      instructions: |
+        Check the core/optional dependency split, supported Python and OS combinations,
+        installation reproducibility and unnecessary dependencies. Flag outdated or
+        vulnerable packages when supported by evidence, and check distribution and model
+        data licensing where relevant.
+
+    - path: "pyproject.toml"
+      instructions: |
+        Check Python version and dependency metadata against supported environments,
+        explicit lint/test settings and the shared release version. Avoid broad lint
+        changes or package-install behavior that hides tests or pulls unnecessary
+        optional dependencies into the core path.
+
+    - path: ".gitignore"
+      instructions: |
+        Confirm caches, environments, generated reports/sheets/indexes, private configs,
+        real media and face data are not accidentally published. Keep synthetic test
+        fixtures and example configuration trackable. A gitignore rule is not proof
+        that previously tracked private data has been removed from Git history.
+
+chat:
+  auto_reply: true
